@@ -112,8 +112,8 @@ def make_fig1() -> None:
         bbox=dict(boxstyle="round,pad=0.25", fc="#ecfdf5", ec="#059669", alpha=0.95),
     )
     ax2.annotate(
-        r"$k=20$: $309 \to \mathbf{58.5}$",
-        xy=(20, ratio_gen4[-1]), xytext=(12.0, 125),
+        r"$k=20$: $309.1 \to \mathbf{58.5}$",
+        xy=(20, ratio_gen4[-1]), xytext=(11.8, 125),
         arrowprops=dict(arrowstyle="->", color="#059669", lw=1.3),
         fontsize=8.3, color="#065f46",
         bbox=dict(boxstyle="round,pad=0.25", fc="#ecfdf5", ec="#059669", alpha=0.95),
@@ -194,10 +194,10 @@ def make_fig2() -> None:
         quad_ratios.append(M_N / math.sqrt(2.0 * math.log(N)))
 
     ax2.axhline(1.0, color="#111827", ls="-", lw=1.2, label=r"Asymptotic limit $1$")
-    ax2.plot(exps, exact_asymp_ratio, "-", color="#2563eb", lw=2.0, label=r"Exact $M_N / \sqrt{2\ln N}$ (EVT expansion)")
+    ax2.plot(exps, exact_asymp_ratio, "-", color="#2563eb", lw=2.0, label=r"Asymptotic EVT expansion of $M_N / \sqrt{2\ln N}$")
     ax2.plot(quad_exps, quad_ratios, "o", color="#1d4ed8", ms=5.5, zorder=5, label=r"Direct quadrature ($N = 10^2 \dots 10^6$)")
-    ax2.plot(exps, lb_km_ratio, "--", color="#059669", lw=1.9, label=r"Komatsu–Mills bound (Thm 1a)")
-    ax2.plot(exps, lb_closed_ratio, "-.", color="#d97706", lw=1.8, label=r"Explicit closed form (Thm 1b)")
+    ax2.plot(exps, lb_km_ratio, "--", color="#059669", lw=1.9, label=r"Gordon–Mills bound (Thm 1b, eq. (5))")
+    ax2.plot(exps, lb_closed_ratio, "-.", color="#d97706", lw=1.8, label=r"Explicit closed form (Thm 1b, eq. (6))")
 
     ax2.set_title(r"(b) Self-Contained Non-Asymptotic $M_N / \sqrt{2\ln N}$ Convergence")
     ax2.set_xlabel(r"Bucket scale $\log_{10} N$")
