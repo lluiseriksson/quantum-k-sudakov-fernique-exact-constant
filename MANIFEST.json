@@ -1,0 +1,162 @@
+{
+  "all_verified": true,
+  "ast_clean": true,
+  "checks_passed": 16,
+  "checks_total": 16,
+  "lean_sha256": "2bbf7640ede4126712d6ab3ab92ca39eb761f524c7fa5fb44f4b2c12aabdf496",
+  "results": {
+    "C01_transcendental_constants_exact_Q": {
+      "kappa_star_Minkowski": "(5.28822, 5.28823)",
+      "komatsu_mills_exponent": "(0.14104, 0.14105)",
+      "pi_bracket": "(3.1415926535, 3.1415926536)",
+      "w_vert_C": "(0.88622, 0.88623)",
+      "w_vert_R": "(0.79788, 0.79789)"
+    },
+    "C02_komatsu_mills_derivative_and_tail_exact": {
+      "exact_tail_lower_bounds": {
+        "t=2": ">43/2000",
+        "t=3": ">1329/1000000",
+        "t=4": ">31/1000000"
+      },
+      "komatsu_mills_identity_points": 24
+    },
+    "C03_explicit_nonasymptotic_M_N_lower_bound": {
+      "M_N_over_sqrt_2lnN": {
+        "N=10^12": ">7/10",
+        "N=10^24": ">83/100",
+        "N=10^3": ">7/25",
+        "N=10^6": ">1/2",
+        "N=10^60": ">23/25"
+      },
+      "N_ge_55_threshold_certified": true
+    },
+    "C04_sudakov_fernique_softmax_hessian_identity": {
+      "exact_gaussian_interpolation_identities": 9
+    },
+    "C05_unified_sudakov_constant_1_and_half_exact": {
+      "U_SF_C": "k",
+      "U_SF_R": "k/2",
+      "gain_real_k1_vs_Cycle6": ">10.57644x",
+      "universal_gain_vs_Gen3_Minkowski": ">5.28822x"
+    },
+    "C06_four_generation_collapse_table_exact": {
+      "k1_to_k25_certified": 25,
+      "milestones": {
+        "k=1": {
+          "U_C_Gen4": 1,
+          "U_R_Gen4": "1/2",
+          "gain_vs_Gen1_floor": 21,
+          "gain_vs_Gen2_floor": 5,
+          "gain_vs_Gen3_floor_x100": 528
+        },
+        "k=10": {
+          "U_C_Gen4": 10,
+          "U_R_Gen4": "10/2",
+          "gain_vs_Gen1_floor": 554510200,
+          "gain_vs_Gen2_floor": 9252,
+          "gain_vs_Gen3_floor_x100": 528
+        },
+        "k=13": {
+          "U_C_Gen4": 13,
+          "U_R_Gen4": "13/2",
+          "gain_vs_Gen1_floor": 59975823249,
+          "gain_vs_Gen2_floor": 25201,
+          "gain_vs_Gen3_floor_x100": 528
+        },
+        "k=2": {
+          "U_C_Gen4": 2,
+          "U_R_Gen4": "2/2",
+          "gain_vs_Gen1_floor": 338,
+          "gain_vs_Gen2_floor": 23,
+          "gain_vs_Gen3_floor_x100": 528
+        },
+        "k=20": {
+          "U_C_Gen4": 20,
+          "U_R_Gen4": "20/2",
+          "gain_vs_Gen1_floor": 2325784350576805,
+          "gain_vs_Gen2_floor": 132044,
+          "gain_vs_Gen3_floor_x100": 528
+        },
+        "k=3": {
+          "U_C_Gen4": 3,
+          "U_R_Gen4": "3/2",
+          "gain_vs_Gen1_floor": 3046,
+          "gain_vs_Gen2_floor": 126,
+          "gain_vs_Gen3_floor_x100": 528
+        },
+        "k=4": {
+          "U_C_Gen4": 4,
+          "U_R_Gen4": "4/2",
+          "gain_vs_Gen1_floor": 21660,
+          "gain_vs_Gen2_floor": 321,
+          "gain_vs_Gen3_floor_x100": 528
+        },
+        "k=6": {
+          "U_C_Gen4": 6,
+          "U_R_Gen4": "6/2",
+          "gain_vs_Gen1_floor": 779779,
+          "gain_vs_Gen2_floor": 1410,
+          "gain_vs_Gen3_floor_x100": 528
+        }
+      }
+    },
+    "C07_schur_concavity_robin_hood_transfer_exact": {
+      "robin_hood_exact_identities_certified": 780
+    },
+    "C08_gautschi_exact_gaussian_width_envelopes": {
+      "exact_C_to_R2m_duality_m1_to_20": true,
+      "gautschi_C_sandwich": "(4m-1)/(4m) < c_{m,C}^2 < 4m/(4m+1) < 1",
+      "gautschi_R_sandwich": "(2m-1)/(2m) < c_{m,R}^2 < 2m/(2m+1) < 1",
+      "m_range_certified": "1..40",
+      "sample_c_m_C": {
+        "m=1": "(88622/10^5, 88623/10^5)",
+        "m=10": "(98758/10^5, 98759/10^5)",
+        "m=2": "(93998/10^5, 93999/10^5)",
+        "m=20": "(99377/10^5, 99378/10^5)",
+        "m=40": "(99687/10^5, 99688/10^5)",
+        "m=5": "(97535/10^5, 97536/10^5)"
+      }
+    },
+    "C09_self_contained_lower_bounds_and_gen4_corridor_ratios": {
+      "k=1": "<121/25",
+      "k=10": "<891/25",
+      "k=13": "<4363/100",
+      "k=1_sharp": "<4.835",
+      "k=2": "<841/100",
+      "k=20": "<1462/25",
+      "k=3": "<1189/100",
+      "k=4": "<1531/100"
+    },
+    "C10_trace1_ellipsoid_metric_entropy_pinning_exact": {
+      "E_ell_C_pin": "[>0.413666, 2]",
+      "E_ell_R_pin": "[>0.206833, 1]",
+      "pinning_ratio": "<4.835"
+    },
+    "C11_kabatiansky_levenshtein_equal_axis_benchmark_exact": {
+      "KL_equal_axis_peak_nats": "(0.324, 0.326)",
+      "KL_peak_u": "11/25",
+      "pythagorean_grid_points": 49,
+      "strictly_below_0_33": true
+    },
+    "C12_explicit_finite_n_sudakov_law_exact": {
+      "finite_n_sudakov_configs_certified": 60
+    },
+    "C13_pigeonhole_bucket_and_head_dimension_exact": {
+      "pigeonhole_dimension_checks": 71
+    },
+    "C14_ellipsoid_cauchy_schwarz_and_real_complex_isometry": {
+      "cauchy_schwarz_and_isometry_cases": 24
+    },
+    "C15_asymptotic_k_to_infinity_ratio_collapse": {
+      "L_C_k100000_gt": "0.900",
+      "L_C_k1000_gt": "0.718",
+      "large_k_ratio_k100000_lt": "1.112*k"
+    },
+    "C16_ast_zero_float_self_audit": {
+      "ast_clean": true,
+      "violations": 0
+    }
+  },
+  "suite": "quantum-k-sudakov-fernique-exact-constant",
+  "verifier_sha256": "e10826d93892dca5fdf80cd44e8d57ce1831a51a67a806cf05a58bb3949a135d"
+}

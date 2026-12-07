@@ -1,0 +1,545 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{microtype}
+\usepackage[colorlinks=true,linkcolor=blue!60!black,citecolor=blue!60!black,urlcolor=blue!60!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{openproblem}{Open Problem}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\copt}{c_{\mathrm{opt}}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\rank}{\operatorname{rank}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\Tail}{\operatorname{Tail}}
+\newcommand{\ket}[1]{|#1\rangle}
+\newcommand{\bra}[1]{\langle#1|}
+\newcommand{\braket}[2]{\langle#1|#2\rangle}
+\newcommand{\ketbra}[2]{|#1\rangle\langle#2|}
+
+\title{\bfseries Shattering Minkowski Packing via Sudakov--Fernique Gaussian Width:\\
+Exact Constant-$1$ Linear Subcritical Law ($k$ in $\C$, $k/2$ in $\R$),\\
+Schur-Concave Gautschi Ellipsoid Envelopes, and Trace-$1$ Metric Entropy Pinning\\
+for Quantum $k$-Antidistinguishability}
+
+\author{Lluis Eriksson\\[2pt]
+\small Autonomous Frontier Research Lab (\texttt{airr.science})}
+
+\date{December 7, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Every previous upper bound on the subcritical overlap threshold $\copt^{\F}(n, k)$ of quantum $k$-antidistinguishability ($\F \in \{\R, \C\}$) relied on Minkowski Euclidean ball-in-ellipsoid volume packing, imposing an irreducible universal prefactor $\kappa_* = \min_{t>0} 4(1 + t^{-2})\ln(1 + t) \approx 5.28823$ in $\C$ (and $\kappa_*/2 \approx 2.64412$ in $\R$). We replace volume packing altogether with a completely self-contained \emph{Sudakov--Fernique Gaussian-width comparison} on the trace-$1$ Hilbert ellipsoid $\mathcal{E}_T^{\F}$, paired with an explicit non-asymptotic Komatsu--Mills lower bound on $M_N := \E[\max_{1\le i\le N} Z_i]$ ($N \ge 55$). This collapses the universal linear prefactor from $\kappa_* \approx 5.28823$ to \emph{exact constant $1$} in $\C$ and \emph{exact constant $\frac{1}{2}$} in $\R$---a uniform $>5.288\times$ improvement for every $k \ge 1$ (and $>10.57\times$ over the original real $k = 1$ ceiling):
+\[
+  \limsup_{n\to\infty}\,(\ln n)\bigl(1 - \copt^{\C}(n, k)\bigr) \;\le\; k,
+  \qquad
+  \limsup_{n\to\infty}\,(\ln n)\bigl(1 - \copt^{\R}(n, k)\bigr) \;\le\; \frac{k}{2}
+  \qquad (\forall\, k \ge 1).
+\]
+For classical state antidistinguishability ($k = 1$), the subcritical corridor collapses to $[0.2068, \mathbf{1.0}]$ in $\C$ and $[0.1034, \mathbf{0.5}]$ in $\R$---pinned within a factor $<4.835$ (down from $25.6$)---while as $k \to \infty$ the total corridor ratio $U^{\F}(k)/L^{\F}(k)$ drops to $(1 + o_k(1))\,k$. Along the way we prove two structural results of independent interest: (i)~via an exact $2$-coordinate Robin-Hood transfer, the ellipsoid Gaussian width $t \mapsto w(\mathcal{E}_T^{\F}) = \E[\sqrt{\sum_{b=1}^m t_b |g_b|^2}]$ is \emph{Schur-concave} on $\Delta_m$, attaining its exact maximum on the uniform sphere $c_{m,\F} < 1$ (sandwiched via two $1$-line polynomial identities between $\frac{2d_{\F}m - 1}{2d_{\F}m}$ and $\frac{2d_{\F}m}{2d_{\F}m + 1}$) and its exact minimum at the vertices ($\sqrt{2/\pi}$ in $\R$, $\sqrt{\pi}/2$ in $\C$); and (ii)~the universal $\ell_2$-metric-entropy constant of trace-$1$ Hilbert ellipsoids is pinned to $E_{\mathrm{ell}}^{\R} \in [0.206833, 1]$ and $E_{\mathrm{ell}}^{\C} \in [0.413666, 2]$, proving that the remaining factor-$4.835$ gap at $k = 1$ is purely the universal metric-entropy gap of the trace-$1$ ellipsoid. Every algebraic, rational, and logical step is independently certified by $30$ constructive zero-import Lean~4.36.0 theorems (\texttt{0 sorry}, \texttt{0 Classical.choice}), an AST-pure zero-float exact-$\Q$ verifier (\texttt{C01--C16}), and an adversarial numerical test suite.
+\end{abstract}
+
+\section{Introduction: Breaking the Minkowski Volume-Packing Wall}
+
+A finite ensemble of $n$ pure quantum states $\{\ket{\psi_i}\}_{i=1}^n \subset \F^d$ ($\F \in \{\R, \C\}$) is \emph{$k$-antidistinguishable} ($1 \le k < n$) if there exists a positive operator-valued measure (POVM) $\{M_S\}_{S \in \binom{[n]}{k}}$ indexed by $k$-element subsets such that $\bra{\psi_i}M_S\ket{\psi_i} = 0$ for all $i \in S$---generalizing classical state antidistinguishability ($k = 1$) introduced in quantum foundations \cite{PBR2012,CFS2002} and studied via semidefinite programming \cite{JRS2025}. The \emph{optimal overlap threshold} $\copt^{\F}(n, k)$ is the supremum of all $c \in [0, 1]$ such that every ensemble $\{\ket{\psi_i}\}_{i=1}^n \subset \F^d$ (in arbitrary dimension $d$) with $\max_{i\neq j}|\braket{\psi_i}{\psi_j}| \le c$ is $k$-antidistinguishable.
+
+Over three successive generations of structural breakthroughs, the asymptotic subcritical law governing $1 - \copt^{\F}(n, k)$ as $n \to \infty$ (with fixed $k \ge 1$) has collapsed dramatically:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Gen~1 (Exponential QR confinement \cite{Eriksson2026Asymp,Eriksson2026KSubcrit}):} Established unconditional convergence $\lim_{n\to\infty}\copt^{\C}(n, k) = 1$ at the exact two-sided rate $\Theta_k(1/\ln n)$, with upper constant $U_1^{\C}(k) = \kappa_* \cdot 4^k k^3$ (and $\kappa_* \approx 5.28823$ at $k = 1$).
+  \item \textbf{Gen~2 (Polynomial pivot geometry \cite{Eriksson2026KPoly}):} Replaced exponential QR inflation with $k$-secant pivot confinement $U_2^{\C}(k) = \kappa_* B_{\mathrm{poly}}(k)^2 = O(k^5)$ and established the real lower bound $L^{\R}(k) = \frac{1}{2} L^{\C}(k)$.
+  \item \textbf{Gen~3 (Cauchy--Binet--Sion linear confinement \cite{Eriksson2026KLinear}):} Collapsed the confinement radius squared from $O(k^5)$ to the exact simplex-saturated linear law $B^2 = k$, and discovered the real ellipsoid half-exponent law, yielding $U_3^{\C}(k) = \kappa_* k$ and $U_3^{\R}(k) = \frac{\kappa_*}{2} k$ with exact factor-$2$ corridor-ratio invariance.
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../figures/fig1_four_generation_collapse_and_corridor.png}
+  \caption{Four-generation collapse of the quantum $k$-antidistinguishability subcritical upper ceiling and corridor width (Theorem~\ref{thm:constant1-law}, Table~\ref{tab:four-gen}). \textbf{(a)} Complex upper constant $U^{\C}(k)$ from exponential Gen~1 \cite{Eriksson2026KSubcrit} ($\kappa_* 4^k k^3$), polynomial Gen~2 \cite{Eriksson2026KPoly} ($\kappa_* B_{\mathrm{poly}}(k)^2$), and linear Minkowski Gen~3 \cite{Eriksson2026KLinear} ($\kappa_* k$), down to \emph{This work} (Gen~4: exact $k$), a universal $5.29\times$ collapse for all $k \ge 1$. \textbf{(b)} Total two-sided corridor ratio $U^{\F}(k)/L^{\F}(k)$ (identical in $\C$ and $\R$), dropping below $5\times$ at classical $k = 1$ ($25.6 \to \mathbf{4.83}$).}
+  \label{fig:four-gen}
+\end{figure}
+
+Yet Gen~1, Gen~2, and Gen~3 all hit the \emph{exact same geometric ceiling}: once the Cauchy--Binet--Sion theorem confines the residual state vectors $\{y_i\}_{i=1}^N$ to a scaled trace-$1$ Hilbert ellipsoid $B_\tau \mathcal{E}_T^{\F} := \{y \in \F^m : \sum_{b=1}^m |y_b|^2 / t_b \le B_\tau^2\}$ ($\sum_{b=1}^m t_b < 1$, $B_\tau^2 = \frac{k}{1-\tau}$) with pairwise $\ell_2$-separation $\|y_i - y_j\|_2 \ge \Delta_\varepsilon$, every prior proof counted $N$ by truncating the small axes of $\mathcal{E}_T^{\F}$, convolving with Euclidean balls of radius $\frac{1}{2}\sqrt{1-\beta}\,\Delta_\varepsilon$ via Titu's lemma, and comparing Euclidean volumes via AM--GM. Optimizing the two free parameters $(\beta, \theta) \in (0, 1)^2$ unavoidably produced the transcendental Minkowski constant
+\[
+  \kappa_* \;=\; \min_{t > 0}\,4\bigl(1 + t^{-2}\bigr)\ln(1 + t) \;\in\; (5.28822, 5.28823),
+\]
+leaving a factor-$25.6$ corridor gap even for classical antidistinguishability ($k = 1$).
+
+\paragraph{The Core Insight.}
+A trace-$1$ ellipsoid $\mathcal{E}_T^{\F}$ in $\F^m$ has \emph{dimension-free Gaussian width strictly bounded by $1$}: for standard Gaussian $g$ on $\F^m$, Cauchy--Schwarz in the $T$-weighted metric gives $\sup_{y\in\mathcal{E}_T^{\F}} \langle y, g\rangle \le \sqrt{\sum_{b=1}^m t_b |g_b|^2}$, whose expectation is strictly $< 1$ by Jensen's inequality (and attains its exact Schur-concave maximum on the uniform sphere $c_{m,\F} < 1$). By the \emph{Sudakov--Fernique Gaussian comparison inequality} \cite{Sudakov1971,Fernique1975}, any $\Delta$-separated set of $N$ points inside $B\,\mathcal{E}_T^{\F}$ forces
+\begin{equation}\label{eq:hero-ineq}
+  \frac{\Delta}{\sqrt{2 d_{\F}}}\,M_N \;\le\; B\,w\bigl(\mathcal{E}_T^{\F}\bigr) \;\le\; B\,c_{m,\F} \;<\; B,
+\end{equation}
+where $d_{\R} = 1$, $d_{\C} = 2$, and $M_N := \E[\max_{1\le i\le N} Z_i] = \sqrt{2\ln N}\,(1 - o(1))$ for i.i.d.\ standard normal $Z_1, \dots, Z_N \sim \mathcal{N}(0, 1)$. Squaring \eqref{eq:hero-ineq} with $\Delta^2 = 2\varepsilon(1 - o(1))$, $M_N^2 = 2(\ln N)(1 - o(1))$, and $B^2 = \frac{k}{1-\tau}$ cancels every single factor of $2$ cleanly and eliminates Minkowski volume truncation completely:
+\[
+  \frac{2\varepsilon\cdot 2\ln N}{2 d_{\F}}\,(1 - o(1)) \;\le\; \frac{k}{1 - \tau}
+  \quad\Longrightarrow\quad
+  (\ln n)\,\varepsilon \;\le\; \frac{d_{\F}}{2}\,k\,(1 + o(1))!
+\]
+Thus $\kappa_* = 5.28823$ evaporates identically to $\mathbf{1}$ in $\C$ and $\mathbf{\frac{1}{2}}$ in $\R$, simultaneously for \emph{every} $k \ge 1$!
+
+\section{Main Results}
+
+Throughout, let $d_{\R} := 1$, $d_{\C} := 2$, $\Delta_m := \{t \in \R_{\ge 0}^m : \sum_{b=1}^m t_b = 1\}$, and for $T = \diag(t_1, \dots, t_m)$ with $t_b > 0$ and $\sum_{b=1}^m t_b \le 1$, denote the trace-$\le 1$ Hilbert ellipsoid by
+\[
+  \mathcal{E}_T^{\F} \;:=\; \left\{y \in \F^m : \sum_{b=1}^m \frac{|y_b|^2}{t_b} \le 1\right\}.
+\]
+Let $g \sim \mathcal{N}(0, I_m)$ when $\F = \R$, and $\tilde{g} \sim \mathcal{CN}(0, I_m)$ (i.e., $\tilde{g}_b = \frac{1}{\sqrt{2}}(g_b^{(1)} + \mathrm{i}g_b^{(2)})$ with $g^{(1)}, g^{(2)} \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, I_m)$, so $\E[|\tilde{g}_b|^2] = 1$) when $\F = \C$. Define the \emph{normalized Gaussian width} of $\mathcal{E}_T^{\F}$ by
+\begin{equation}\label{eq:gw-def}
+  w\bigl(\mathcal{E}_T^{\F}\bigr) \;:=\; \E\left[\sqrt{\sum_{b=1}^m t_b |g_b|^2}\right]
+  \qquad \bigl(g_b \sim \mathcal{N}(0,1)\text{ if }\F=\R,\;\; g_b \sim \mathcal{CN}(0,1)\text{ if }\F=\C\bigr).
+\end{equation}
+
+\begin{theorem}[Self-Contained Sudakov--Fernique Comparison and Non-Asymptotic Komatsu--Mills Bound]\label{thm:sf-km}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \textbf{Sudakov--Fernique Comparison (Elementary Gaussian Interpolation):} Let $X = (X_1, \dots, X_N)$ and $Y = (Y_1, \dots, Y_N)$ be centered Gaussian vectors in $\R^N$ satisfying $\E[(X_i - X_j)^2] \ge \E[(Y_i - Y_j)^2]$ for all $1 \le i, j \le N$. Then
+  \begin{equation}\label{eq:sf-general}
+    \E\left[\max_{1\le i\le N} X_i\right] \;\ge\; \E\left[\max_{1\le i\le N} Y_i\right].
+  \end{equation}
+  In particular, for any $N \ge 2$ points $y_1, \dots, y_N \in B\,\mathcal{E}_T^{\F} \subset \F^m$ ($B > 0$, $\sum_{b=1}^m t_b \le 1$) with pairwise Euclidean separation $\|y_i - y_j\|_2 \ge \Delta > 0$ ($\forall\, i \neq j$), letting $M_N := \E[\max_{1\le i\le N} Z_i]$ for i.i.d.\ $Z_1, \dots, Z_N \sim \mathcal{N}(0, 1)$,
+  \begin{equation}\label{eq:sf-ellipsoid}
+    \frac{\Delta}{\sqrt{2 d_{\F}}}\,M_N \;\le\; B\,w\bigl(\mathcal{E}_T^{\F}\bigr) \;<\; B.
+  \end{equation}
+  \item \textbf{Explicit Non-Asymptotic Komatsu--Mills Lower Bound for $M_N$:} For every $t > 0$, the Gaussian tail $\bar{\Phi}(t) := \frac{1}{\sqrt{2\pi}}\int_t^\infty e^{-x^2/2}\,dx$ satisfies $\bar{\Phi}(t) > \frac{1}{\sqrt{2\pi}}\frac{t}{t^2 + 1} e^{-t^2/2}$, and for every integer $N \ge 2$ and every $t > 0$,
+  \begin{equation}\label{eq:mn-general}
+    M_N \;\ge\; t\bigl(1 - e^{-N\bar{\Phi}(t)}\bigr) - \sqrt{\frac{2}{\pi}}\,2^{-N}.
+  \end{equation}
+  Setting $t_N := \sqrt{2\ln N - 3\ln\ln N}$ gives, for \emph{every} integer $N \ge 55$ ($> e^4$),
+  \begin{equation}\label{eq:mn-closed}
+  \begin{aligned}
+    M_N &\;\ge\; \sqrt{2\ln N}\left(1 - \frac{3\ln\ln N}{2\ln N}\right)\left(1 - N^{-1/(4\sqrt{\pi})}\right) - \sqrt{\frac{2}{\pi}}\,2^{-N} \\
+    &\;=\; \sqrt{2\ln N}\left(1 - O\!\left(\frac{\ln\ln N}{\ln N}\right)\right).
+  \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{theorem}[Exact Constant-$1$ Complex and Half-Constant Real Linear Subcritical Laws]\label{thm:constant1-law}
+For every fixed integer $k \ge 1$, the subcritical overlap thresholds of complex and real quantum $k$-antidistinguishability satisfy the unconditional constant-$1$ and half-constant linear upper bounds
+\begin{equation}\label{eq:const1-upper}
+  \limsup_{n\to\infty}\,(\ln n)\bigl(1 - \copt^{\C}(n, k)\bigr) \;\le\; k,
+  \qquad
+  \limsup_{n\to\infty}\,(\ln n)\bigl(1 - \copt^{\R}(n, k)\bigr) \;\le\; \frac{k}{2},
+\end{equation}
+improving the prior Minkowski linear ceilings $\kappa_* k$ ($\C$) and $\frac{\kappa_*}{2} k$ ($\R$) of \cite{Eriksson2026KLinear} by the exact universal factor $\kappa_* > 5.28822$ for \emph{every} $k \ge 1$ (and improving the classical real $k = 1$ bound of \cite{Eriksson2026Asymp} by $> 10.576\times$). Paired with the lower bounds $L^{\F}(k) := \max(C_{\mathrm{CSW}}^{\F}(k), C_{\mathrm{KSW,alt2}}^{\F}(k))$ ($L^{\R}(k) = \frac{1}{2}L^{\C}(k)$) of \cite{Eriksson2026KSubcrit,Eriksson2026KPoly}, both subcritical corridors are pinned simultaneously with identically invariant width ratios $U_{\mathrm{SF}}^{\R}(k)/L^{\R}(k) = U_{\mathrm{SF}}^{\C}(k)/L^{\C}(k)$:
+\begin{equation}\label{eq:gen4-corridor}
+  L^{\F}(k) \;\le\; \liminf_{n\to\infty}\,(\ln n)\bigl(1 - \copt^{\F}(n, k)\bigr)
+  \;\le\; \limsup_{n\to\infty}\,(\ln n)\bigl(1 - \copt^{\F}(n, k)\bigr)
+  \;\le\; \frac{d_{\F}}{2}\,k.
+\end{equation}
+In particular:
+\begin{itemize}[leftmargin=1.8em]
+  \item \textbf{Classical state antidistinguishability ($k = 1$):} $[0.20683, \mathbf{1.0}]$ in $\C$ and $[0.10341, \mathbf{0.5}]$ in $\R$, pinned within a factor $< \mathbf{4.835}$ (collapsing from $25.6$)!
+  \item \textbf{Small $k$ milestones:} corridor width factor drops to $< \mathbf{8.41}$ at $k = 2$, $< \mathbf{11.88}$ at $k = 3$, $< \mathbf{15.31}$ at $k = 4$, $< \mathbf{35.64}$ at $k = 10$, and $< \mathbf{58.48}$ at $k = 20$ (Table~\ref{tab:four-gen}).
+  \item \textbf{Large-$k$ asymptotics:} since $\lim_{k\to\infty} L^{\C}(k) = 1$ and $\lim_{k\to\infty} L^{\R}(k) = \frac{1}{2}$ \cite{Eriksson2026KPoly}, the total corridor ratio collapses to the pure factor $(1 + o_k(1))\,k$ (explicitly $< 1.112\,k$ at $k = 10^5$, vs.\ $5.88\,k$ in \cite{Eriksson2026KLinear}).
+\end{itemize}
+\end{theorem}
+
+\begin{table}[t]
+  \centering
+  \footnotesize
+  \setlength{\tabcolsep}{3.3pt}
+  \caption{Four-generation collapse of the complex upper ceiling $U^{\C}(k)$ (real ceilings equal $\frac{1}{2}U^{\C}(k)$ in Gen~3 and Gen~4) and total corridor width ratio $U^{\F}(k)/L^{\F}(k)$ (identical in $\C$ and $\R$), certified in \texttt{C06}, \texttt{C09}, and Lean Theorems~9--16.}
+  \label{tab:four-gen}
+  \begin{tabular}{@{}ccccccccc@{}}
+    \toprule
+    $k$ & Gen~1 \cite{Eriksson2026KSubcrit} & Gen~2 \cite{Eriksson2026KPoly} & Gen~3 \cite{Eriksson2026KLinear} & \textbf{Gen~4 ($\C$)} & \textbf{Gen~4 ($\R$)} & Gain vs.\ G3 & G3 Ratio & \textbf{Gen~4 Ratio} \\
+    \midrule
+    $1$ & $21.15$ & $5.29$ & $5.29$ & $\mathbf{1}$ & $\mathbf{0.5}$ & $\mathbf{5.29\times}$ & $25.6$ & $\mathbf{<4.84}$ \\
+    $2$ & $676.9$ & $47.60$ & $10.58$ & $\mathbf{2}$ & $\mathbf{1.0}$ & $\mathbf{5.29\times}$ & $44.5$ & $\mathbf{<8.41}$ \\
+    $3$ & $9{,}138$ & $380.8$ & $15.87$ & $\mathbf{3}$ & $\mathbf{1.5}$ & $\mathbf{5.29\times}$ & $62.9$ & $\mathbf{<11.88}$ \\
+    $4$ & $86{,}642$ & $1{,}285$ & $21.16$ & $\mathbf{4}$ & $\mathbf{2.0}$ & $\mathbf{5.29\times}$ & $81.0$ & $\mathbf{<15.31}$ \\
+    $6$ & $4.68\times 10^6$ & $8{,}461$ & $31.73$ & $\mathbf{6}$ & $\mathbf{3.0}$ & $\mathbf{5.29\times}$ & $117$ & $\mathbf{<22.1}$ \\
+    $10$ & $5.55\times 10^9$ & $92{,}523$ & $52.89$ & $\mathbf{10}$ & $\mathbf{5.0}$ & $\mathbf{5.29\times}$ & $189$ & $\mathbf{<35.64}$ \\
+    $13$ & $7.79\times 10^{11}$ & $3.28\times 10^5$ & $68.75$ & $\mathbf{13}$ & $\mathbf{6.5}$ & $\mathbf{5.29\times}$ & $231$ & $\mathbf{<43.63}$ \\
+    $20$ & $4.65\times 10^{16}$ & $2.64\times 10^6$ & $105.77$ & $\mathbf{20}$ & $\mathbf{10.0}$ & $\mathbf{5.29\times}$ & $310$ & $\mathbf{<58.48}$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{theorem}[Schur-Concave Gautschi Gaussian-Width Envelope of Trace-$1$ Ellipsoids]\label{thm:schur-gautschi}
+Fix any dimension $m \ge 1$ and $\F \in \{\R, \C\}$, and set $M := d_{\F} m$.
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \textbf{Schur-Concavity via Robin-Hood Transfer:} The normalized Gaussian width $t \mapsto w(\mathcal{E}_T^{\F})$ on the probability simplex $\Delta_m$ is \emph{Schur-concave}: whenever $t' \prec t$ ($t$ majorizes $t'$), $w(\mathcal{E}_{t'}^{\F}) \ge w(\mathcal{E}_t^{\F})$, with strict inequality whenever $t'$ is not a permutation of $t$. Consequently, for every $t \in \Delta_m$,
+  \begin{equation}\label{eq:schur-sandwich}
+    w_{\mathrm{vert}}^{\F} \;\le\; w\bigl(\mathcal{E}_T^{\F}\bigr) \;\le\; w\bigl(\mathcal{E}_{\frac{1}{m}I_m}^{\F}\bigr) \;=\; c_{m,\F} \;<\; 1,
+  \end{equation}
+  where the vertex minimum is $w_{\mathrm{vert}}^{\R} = \sqrt{2/\pi} \approx 0.79788$ and $w_{\mathrm{vert}}^{\C} = \sqrt{\pi}/2 \approx 0.88623$, and the uniform-sphere maximum is
+  \begin{equation}\label{eq:gautschi-def}
+    c_{m,\F} \;:=\; \frac{\sqrt{2}\,\Gamma\bigl(\frac{M+1}{2}\bigr)}{\sqrt{M}\,\Gamma\bigl(\frac{M}{2}\bigr)}
+    \;=\;
+    \begin{cases}
+      \dfrac{\sqrt{2}\,\Gamma\bigl(\frac{m+1}{2}\bigr)}{\sqrt{m}\,\Gamma\bigl(\frac{m}{2}\bigr)}, & \F = \R,\\[8pt]
+      \dfrac{\Gamma\bigl(m + \frac{1}{2}\bigr)}{\sqrt{m}\,\Gamma(m)}, & \F = \C,
+    \end{cases}
+  \end{equation}
+  obeying the exact realification identity $c_{m,\C} = c_{2m,\R}$ for every $m \ge 1$.
+  \item \textbf{Elementary Gautschi Sandwich:} For every integer $m \ge 1$ (setting $M = d_{\F} m$), $c_{m,\F}$ is strictly increasing in $m$ and satisfies the exact two-sided rational sandwich
+  \begin{equation}\label{eq:gautschi-sandwich}
+    \frac{2M - 1}{2M} \;<\; c_{m,\F}^2 \;<\; \frac{2M}{2M + 1} \;<\; 1,
+  \end{equation}
+  i.e., $1 - \frac{1}{2m} < c_{m,\R}^2 < 1 - \frac{1}{2m+1}$ and $1 - \frac{1}{4m} < c_{m,\C}^2 < 1 - \frac{1}{4m+1}$. In particular, any non-$k$-antidistinguishable ensemble in finite dimension $d = r + m$ automatically enjoys the sharper finite-dimension factor $c_{m,\F}^2 < 1 - \frac{1}{2d_{\F}m + 1}$ in \eqref{eq:sf-ellipsoid}.
+\end{enumerate}
+\end{theorem}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../figures/fig2_sudakov_fernique_gaussian_width_and_MN.png}
+  \caption{The two analytic engines of Theorems~\ref{thm:sf-km} and~\ref{thm:schur-gautschi}. \textbf{(a)} Schur-concave Gaussian-width envelopes $w(\mathcal{E}_T^{\F})$ vs.\ dimension $m$: the uniform-sphere maxima $c_{m,\C}$ and $c_{m,\R}$ lie strictly below $1$ (sandwiched by \eqref{eq:gautschi-sandwich}), while skewed power-law spectra ($t_b \propto b^{-3/2}$) sit cleanly between the vertex floors ($\sqrt{\pi}/2$ in $\C$, $\sqrt{2/\pi}$ in $\R$) and $c_{m,\F}$. \textbf{(b)} Self-contained convergence of $M_N/\sqrt{2\ln N} \to 1$: exact quadrature ($N = 10^2 \dots 10^6$), EVT expansion, Komatsu--Mills lower bound \eqref{eq:mn-general}, and explicit closed form \eqref{eq:mn-closed}.}
+  \label{fig:gw-mn}
+\end{figure}
+
+\begin{theorem}[Trace-$1$ Ellipsoid Metric Entropy Pinning and Explicit Finite-$n$ Sudakov--Fernique Law]\label{thm:entropy-finite}
+\leavevmode
+\begin{enumerate}[label=(\alph*),leftmargin=2em]
+  \item \textbf{Universal Trace-$1$ Ellipsoid Metric Entropy Pinning:} For any compact $K \subset \F^m$ and $\Delta > 0$, let $M(K, \Delta)$ denote the maximum cardinality of a $\Delta$-separated subset of $K$ in the $\ell_2$-metric, and define the universal asymptotic trace-$1$ ellipsoid metric-entropy constant
+  \begin{equation}\label{eq:ell-entropy-def}
+    E_{\mathrm{ell}}^{\F} \;:=\; \limsup_{\Delta \downarrow 0}\;\sup_{m \ge 1,\; T \in \Delta_m}\,\Delta^2 \ln M\bigl(\mathcal{E}_T^{\F},\, \Delta\bigr).
+  \end{equation}
+  Then $E_{\mathrm{ell}}^{\F}$ is unconditionally pinned within a factor $< \mathbf{4.835}$ for both $\R$ and $\C$:
+  \begin{equation}\label{eq:ell-entropy-pin}
+    0.206833 \;<\; E_{\mathrm{sphere,CSW}}^{\R} \;\le\; E_{\mathrm{ell}}^{\R} \;\le\; 1,
+    \qquad
+    0.413666 \;<\; E_{\mathrm{sphere,CSW}}^{\C} \;\le\; E_{\mathrm{ell}}^{\C} \;\le\; 2,
+  \end{equation}
+  where $E_{\mathrm{sphere,CSW}}^{\F} := d_{\F}\max_{u\in(0,1)}(1 - u)\ln\frac{1}{1 - u^2} = 2 L^{\F}(1)$. Moreover, the classical antidistinguishability constant $C_{\mathrm{anti}}^{\F}(1) := \lim_{n\to\infty}(\ln n)(1 - \copt^{\F}(n,1))$ (if the limit exists, and both $\liminf/\limsup$ unconditionally) satisfies the exact structural bridge
+  \begin{equation}\label{eq:bridge}
+  \begin{aligned}
+    \frac{1}{2}\,E_{\mathrm{sphere,CSW}}^{\F}
+    &\;\le\; \liminf_{n\to\infty}(\ln n)\bigl(1 - \copt^{\F}(n,1)\bigr) \\
+    &\;\le\; \limsup_{n\to\infty}(\ln n)\bigl(1 - \copt^{\F}(n,1)\bigr)
+    \;\le\; \frac{1}{2}\,E_{\mathrm{ell}}^{\F} \;\le\; \frac{d_{\F}}{2},
+  \end{aligned}
+  \end{equation}
+  revealing that the remaining factor-$4.835$ gap at $k = 1$ is \emph{purely} the universal $\ell_2$-metric-entropy gap of the trace-$1$ Hilbert ellipsoid.
+  \item \textbf{Explicit Non-Asymptotic Finite-$n$ Sudakov--Fernique Bound:} Let $n > k \ge 1$, $\tau \in (0, 1)$ (or $\tau = 0$ at $k = 1$), and let $\{\ket{\psi_i}\}_{i=1}^n \subset \F^d$ be any non-$k$-antidistinguishable ensemble with $\max_{i\neq j}|\braket{\psi_i}{\psi_j}| \le 1 - \varepsilon'$ ($\varepsilon := \min(\varepsilon', \frac{1}{4}) > 0$, $\Delta_\varepsilon := \sqrt{2\varepsilon}(1 - \sqrt{2\varepsilon}) > 0$). Set $B_\tau := \sqrt{k/(1-\tau)}$, $D_\tau := k + \lfloor (k-1)/\tau\rfloor$ ($D_0 := 1$ at $k = 1$), and $N_{\mathrm{head}}^{\F} := \bigl(1 + \frac{2(1+B_\tau)}{\varepsilon}\bigr)^{d_{\F} D_\tau}$. Then the pigeonhole bucket cardinality $N := \lceil n / N_{\mathrm{head}}^{\F}\rceil$ satisfies
+  \begin{equation}\label{eq:finite-n-sf}
+    \frac{\Delta_\varepsilon^2}{2 d_{\F}}\,M_N^2 \;\le\; \frac{k}{1 - \tau}\,c_{m,\F}^2 \;<\; \frac{k}{1 - \tau}
+    \qquad (N \ge 2),
+  \end{equation}
+  where $m \le d - 1$ is the negative dual rank ($M_N$ bounded explicitly from below by \eqref{eq:mn-closed} whenever $N \ge 55$). Balancing $\tau = \sqrt{k\ln\ln n / \ln n}$ for $k \ge 2$ (and setting $\tau = 0$ directly for $k = 1$) yields the quantitative second-order laws
+  \begin{equation}\label{eq:second-order-sf}
+  \begin{aligned}
+    1 - \copt^{\F}(n, 1) &\;\le\; \frac{d_{\F}}{2\ln n}\!\left(1 + O\!\left(\frac{\ln\ln n}{\ln n}\right)\right), \\
+    1 - \copt^{\F}(n, k) &\;\le\; \frac{d_{\F}\,k}{2\ln n}\!\left(1 + O_k\!\left(\sqrt{\frac{\ln\ln n}{\ln n}}\right)\right).
+  \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:sf-km}}{1}: Sudakov--Fernique Interpolation and Komatsu--Mills}
+
+\begin{proof}[Proof of Theorem~\ref{thm:sf-km}]
+\textbf{(a) Self-contained Sudakov--Fernique comparison.} Without loss of generality let $X = (X_1, \dots, X_N)$ and $Y = (Y_1, \dots, Y_N)$ be independent centered Gaussian vectors in $\R^N$ with covariance matrices $\Sigma^X_{ij} := \E[X_i X_j]$ and $\Sigma^Y_{ij} := \E[Y_i Y_j]$ obeying
+\[
+  D^X_{ij} \;:=\; \E\bigl[(X_i - X_j)^2\bigr] \;=\; \Sigma^X_{ii} + \Sigma^X_{jj} - 2\Sigma^X_{ij}
+  \;\ge\; \Sigma^Y_{ii} + \Sigma^Y_{jj} - 2\Sigma^Y_{ij} \;=\; D^Y_{ij}
+  \qquad (\forall\, i, j).
+\]
+Form the Gaussian interpolation $Z(t) := \sqrt{t}\,X + \sqrt{1 - t}\,Y$ for $t \in [0, 1]$. For any inverse temperature $\beta > 0$, define the smooth log-sum-exp approximation
+\[
+  F_\beta(z) \;:=\; \frac{1}{\beta}\ln\!\left(\sum_{i=1}^N e^{\beta z_i}\right),
+  \qquad z \in \R^N.
+\]
+Clearly $\max_{1\le i\le N} z_i \le F_\beta(z) \le \max_{1\le i\le N} z_i + \frac{\ln N}{\beta}$ (Lean Theorem~8), so $\lim_{\beta\to\infty}\E[F_\beta(Z(t))] = \E[\max_i Z_i(t)]$. The first and second partial derivatives of $F_\beta$ are given in terms of the softmax weights $p_i(z) := e^{\beta z_i} / \sum_{l=1}^N e^{\beta z_l} > 0$ ($\sum_{i=1}^N p_i(z) = 1$) by
+\[
+  \partial_i F_\beta(z) \;=\; p_i(z),
+  \qquad
+  \partial_{ij}^2 F_\beta(z) \;=\; \beta\bigl(p_i(z)\delta_{ij} - p_i(z) p_j(z)\bigr).
+\]
+Set $\phi(t) := \E[F_\beta(Z(t))]$. Because $|\partial_i F_\beta| \le 1$, $|\partial_{ij}^2 F_\beta| \le \beta$, and $X, Y$ have Gaussian tails, differentiating under the integral sign for $t \in (0, 1)$ and applying Gaussian integration by parts ($\E[X_i h(X)] = \sum_{j=1}^N \Sigma^X_{ij}\E[\partial_j h(X)]$ for $C^1$ bounded-gradient $h$, proved by linear reduction to univariate $\E[\xi f(\xi)] = \E[f'(\xi)]$ for $\xi \sim \mathcal{N}(0, 1)$) gives
+\begin{align*}
+  \phi'(t)
+  &\;=\; \frac{1}{2}\sum_{i=1}^N \E\!\left[\left(\frac{X_i}{\sqrt{t}} - \frac{Y_i}{\sqrt{1 - t}}\right)\partial_i F_\beta\bigl(Z(t)\bigr)\right] \\
+  &\;=\; \frac{1}{2}\sum_{i,j=1}^N \bigl(\Sigma^X_{ij} - \Sigma^Y_{ij}\bigr)\,\E\bigl[\partial_{ij}^2 F_\beta(Z(t))\bigr].
+\end{align*}
+Write $\Sigma^X_{ij} - \Sigma^Y_{ij} = \frac{1}{2}(\Sigma^X_{ii} - \Sigma^Y_{ii}) + \frac{1}{2}(\Sigma^X_{jj} - \Sigma^Y_{jj}) - \frac{1}{2}(D^X_{ij} - D^Y_{ij})$ (Lean Theorem~2). Crucially, every row and column of the softmax Hessian sums to \emph{zero identically} (\texttt{C04}):
+\[
+  \sum_{j=1}^N \partial_{ij}^2 F_\beta(z) \;=\; \beta\left(p_i(z) - p_i(z)\sum_{j=1}^N p_j(z)\right) \;=\; 0.
+\]
+Hence all diagonal variance terms $(\Sigma^X_{ii} - \Sigma^Y_{ii})$ and $(\Sigma^X_{jj} - \Sigma^Y_{jj})$ vanish identically! Because $\partial_{ij}^2 F_\beta(z) = -\beta p_i(z) p_j(z)$ for $i \neq j$, we obtain the exact positive-definite identity (\texttt{C04}, Lean Theorems~3--4)
+\begin{equation}\label{eq:phi-prime}
+  \phi'(t) \;=\; \frac{\beta}{4}\sum_{i \neq j}\bigl(D^X_{ij} - D^Y_{ij}\bigr)\,\E\bigl[p_i(Z(t))\,p_j(Z(t))\bigr] \;\ge\; 0 \qquad \forall\, t \in (0, 1).
+\end{equation}
+Integrating $t$ from $0$ to $1$ yields $\E[F_\beta(X)] = \phi(1) \ge \phi(0) = \E[F_\beta(Y)]$, and letting $\beta \to \infty$ establishes \eqref{eq:sf-general}.
+
+To deduce \eqref{eq:sf-ellipsoid}, consider $y_1, \dots, y_N \in B\,\mathcal{E}_T^{\F} \subset \F^m$ with $\|y_i - y_j\|_2 \ge \Delta$ ($i \neq j$).
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Case $\F = \R$ ($d_{\R} = 1$):} Let $g \sim \mathcal{N}(0, I_m)$ and set $X_i := \langle y_i, g\rangle_{\R^m}$. Then $\E[(X_i - X_j)^2] = \|y_i - y_j\|_2^2 \ge \Delta^2$. Letting $Y_i := \frac{\Delta}{\sqrt{2}} Z_i$ ($Z_i \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1)$) gives $\E[(Y_i - Y_j)^2] = \Delta^2 \le \E[(X_i - X_j)^2]$ for all $i \neq j$. By \eqref{eq:sf-general} and $T$-weighted Cauchy--Schwarz (\texttt{C14}),
+  \[
+    \frac{\Delta}{\sqrt{2}}\,M_N \;\le\; \E\left[\max_{1\le i\le N}\sum_{b=1}^m \frac{y_{i,b}}{\sqrt{t_b}}\cdot \sqrt{t_b}\,g_b\right]
+    \;\le\; B\,\E\left[\sqrt{\sum_{b=1}^m t_b g_b^2}\right] \;=\; B\,w\bigl(\mathcal{E}_T^{\R}\bigr).
+  \]
+  \item \emph{Case $\F = \C$ ($d_{\C} = 2$):} Identify $\C^m \cong \R^{2m}$ isometrically via $y_i \mapsto (\operatorname{Re} y_i, \operatorname{Im} y_i)$, and let $g = (g^{(1)}, g^{(2)}) \sim \mathcal{N}(0, I_{2m})$ so that $\tilde{g} := \frac{1}{\sqrt{2}}(g^{(1)} + \mathrm{i} g^{(2)}) \sim \mathcal{CN}(0, I_m)$ has $2|\tilde{g}_b|^2 = (g_b^{(1)})^2 + (g_b^{(2)})^2$. Setting $X_i := \langle y_i, g\rangle_{\R^{2m}} = \sqrt{2}\operatorname{Re}\langle y_i, \tilde{g}\rangle_{\C^m}$ gives $\E[(X_i - X_j)^2] = \|y_i - y_j\|_{\R^{2m}}^2 = \|y_i - y_j\|_{\C^m}^2 \ge \Delta^2$. Comparing with $Y_i := \frac{\Delta}{\sqrt{2}} Z_i$ and applying Cauchy--Schwarz on $\R^{2m}$ with doubled weights $(t_1, \dots, t_m, t_1, \dots, t_m)$ (\texttt{C14}, Lean Theorem~5) yields
+  \[
+    \frac{\Delta}{\sqrt{2}}\,M_N \;\le\; \E\left[\max_{1\le i\le N} X_i\right]
+    \;\le\; B\,\E\left[\sqrt{\sum_{b=1}^m t_b\bigl((g_b^{(1)})^2 + (g_b^{(2)})^2\bigr)}\right]
+    \;=\; B\sqrt{2}\,w\bigl(\mathcal{E}_T^{\C}\bigr),
+  \]
+  i.e., $\frac{\Delta}{2} M_N \le B\,w(\mathcal{E}_T^{\C})$.
+\end{itemize}
+Both cases unify as $\frac{\Delta}{\sqrt{2 d_{\F}}} M_N \le B\,w(\mathcal{E}_T^{\F})$. Finally, strict Jensen's inequality on the strictly concave function $x \mapsto \sqrt{x}$ (since $\sum_{b=1}^m t_b |g_b|^2$ is non-degenerate with mean $\sum_{b=1}^m t_b \le 1$, Lean Theorem~23) yields $w(\mathcal{E}_T^{\F}) < \sqrt{\sum_{b=1}^m t_b} \le 1$, completing \eqref{eq:sf-ellipsoid}.
+
+\textbf{(b) Explicit Komatsu--Mills lower bound on $M_N$.} Define $h(t) := \bar{\Phi}(t) - \frac{1}{\sqrt{2\pi}}\frac{t}{t^2 + 1} e^{-t^2/2}$ for $t > 0$. Differentiating gives (Lean Theorem~1, \texttt{C02})
+\[
+  h'(t) \;=\; \frac{e^{-t^2/2}}{\sqrt{2\pi}}\left(-1 - \frac{(1 - t^2) - t^2(t^2 + 1)}{(t^2 + 1)^2}\right)
+  \;=\; -\frac{2\,e^{-t^2/2}}{\sqrt{2\pi}\,(t^2 + 1)^2} \;<\; 0 \qquad (\forall\, t > 0).
+\]
+Since $\lim_{t\to\infty} h(t) = 0$, $h(t) > 0$ for every $t > 0$, proving $\bar{\Phi}(t) > \frac{1}{\sqrt{2\pi}}\frac{t}{t^2 + 1} e^{-t^2/2}$ \cite{Mills1926,Komatsu1955}.
+
+Now let $M := \max_{1\le i\le N} Z_i$ for i.i.d.\ $Z_1, \dots, Z_N \sim \mathcal{N}(0, 1)$, and fix any $t > 0$. Splitting the expectation over $\{M \ge t\}$, $\{0 \le M < t\}$, and $\{M < 0\}$ gives
+\[
+  M_N \;=\; \E[M\mathbf{1}_{M \ge t}] + \E[M\mathbf{1}_{0 \le M < t}] + \E[M\mathbf{1}_{M < 0}]
+  \;\ge\; t\,\Prob(M \ge t) + \E[M\mathbf{1}_{M < 0}].
+\]
+For the positive part, $\Prob(M \ge t) = 1 - (1 - \bar{\Phi}(t))^N \ge 1 - e^{-N\bar{\Phi}(t)}$ using $1 - x \le e^{-x}$. For the negative part, since $M \ge Z_1$ pointwise and $\{M < 0\} = \bigcap_{j=1}^N \{Z_j < 0\}$ splits independently,
+\begin{align*}
+  \E\bigl[M\mathbf{1}_{M < 0}\bigr]
+  &\;\ge\; \E\bigl[Z_1\mathbf{1}_{Z_1 < 0}\mathbf{1}_{Z_2 < 0}\cdots\mathbf{1}_{Z_N < 0}\bigr] \\
+  &\;=\; \E[Z_1\mathbf{1}_{Z_1 < 0}]\cdot \bigl(\Prob(Z_2 < 0)\bigr)^{N-1}
+  \;=\; -\frac{1}{\sqrt{2\pi}}\,2^{-(N-1)}
+  \;=\; -\sqrt{\frac{2}{\pi}}\,2^{-N},
+\end{align*}
+proving \eqref{eq:mn-general}! Finally, let $N \ge 55$, so $x := \ln N > 4$ (\texttt{C03}). The function $x \mapsto 2x - 3\ln x$ has derivative $2 - 3/x > 0$ on $[4, \infty)$, so $t_N^2 := 2\ln N - 3\ln\ln N \ge 8 - 3\ln 4 > 3.84 > 1$, ensuring $1 < t_N < \sqrt{2\ln N}$ and $\frac{3\ln\ln N}{2\ln N} < 1$. Because $t_N > 1$, we have $\frac{t_N}{t_N^2 + 1} > \frac{1}{2 t_N} > \frac{1}{2\sqrt{2\ln N}}$ (Lean Theorem~7, \texttt{C02}), and $e^{-t_N^2/2} = (\ln N)^{3/2}/N$. Hence
+\[
+  N\,\bar{\Phi}(t_N) \;>\; N\cdot\frac{1}{\sqrt{2\pi}}\cdot\frac{1}{2\sqrt{2\ln N}}\cdot\frac{(\ln N)^{3/2}}{N}
+  \;=\; \frac{\ln N}{4\sqrt{\pi}}
+  \quad\Longrightarrow\quad
+  e^{-N\bar{\Phi}(t_N)} \;<\; N^{-1/(4\sqrt{\pi})}.
+\]
+Combining with $t_N = \sqrt{2\ln N}\sqrt{1 - \frac{3\ln\ln N}{2\ln N}} \ge \sqrt{2\ln N}\bigl(1 - \frac{3\ln\ln N}{2\ln N}\bigr)$ (since $\sqrt{1 - u} \ge 1 - u$ on $[0, 1]$) establishes \eqref{eq:mn-closed} (\texttt{C03})!
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:constant1-law}}{2}: Constant-\texorpdfstring{$1$}{1} Complex and Half-Constant Real Laws}
+
+\begin{proof}[Proof of Theorem~\ref{thm:constant1-law}]
+Fix $k \ge 1$ and $\F \in \{\R, \C\}$, and let $\{\ket{\psi_i}\}_{i=1}^n \subset \F^d$ be any non-$k$-anti\-distinguishable ensemble with $\max_{i\neq j}|\braket{\psi_i}{\psi_j}| \le 1 - \varepsilon'$. Set $\varepsilon := \min(\varepsilon', \frac{1}{4}) \in (0, \frac{1}{4}]$. Then every distinct pair $i \neq j$ obeys
+\[
+  \|\ket{\psi_i} - \ket{\psi_j}\|_2^2 \;=\; 2 - 2\operatorname{Re}\braket{\psi_i}{\psi_j} \;\ge\; 2\bigl(1 - |\braket{\psi_i}{\psi_j}|\bigr) \;\ge\; 2\varepsilon,
+\]
+so $\|\ket{\psi_i} - \ket{\psi_j}\|_2 \ge \sqrt{2\varepsilon}$.
+
+By the Cauchy--Binet--Sion Spectral Tail Confinement Theorem and rank-free $\lambda_a$-averaging of \cite{Eriksson2026KLinear} (Theorems~1--2 of \cite{Eriksson2026KLinear}), for any fixed spectral rounding threshold $\tau \in (0, 1)$ (or $\tau = 0$ directly when $k = 1$), there exist a subspace $W_{\mathrm{full}} \subset \F^d$ of fixed $\F$-dimension $D_\tau \le k + \lfloor (k-1)/\tau \rfloor$ ($D_0 = 1$ at $k = 1$; Lean Theorem~28, \texttt{C13}) and an invertible diagonal negative dual block $|Z_-| = \diag(t_1, \dots, t_m) \succ 0$ with $\sum_{b=1}^m t_b < 1$ such that every state decomposes as $\ket{\psi_i} = g_i + y_i$ with
+\[
+  g_i \in \overline{B_{W_{\mathrm{full}}}(0, 1 + B_\tau)}, \qquad y_i \in B_\tau\,\mathcal{E}_T^{\F} \subset \F^m, \qquad B_\tau \;:=\; \sqrt{\frac{k}{1 - \tau}}.
+\]
+(If $m = 0$, then $y_i = 0$ and $\ket{\psi_i} = g_i \in \overline{B_{\F^r}(0, 1)}$ directly gives $n \le (1 + 2/\varepsilon)^{d_{\F} k}$.)
+
+Cover $\overline{B_{W_{\mathrm{full}}}(0, 1 + B_\tau)} \subset \F^{D_\tau} \cong \R^{d_{\F} D_\tau}$ by Euclidean balls of radius $\varepsilon$; standard greedy volume packing uses at most $N_{\mathrm{head}}^{\F} \le \bigl(1 + \frac{2(1 + B_\tau)}{\varepsilon}\bigr)^{d_{\F} D_\tau}$ balls. By pigeonhole, some bucket contains $N \ge \lceil n / N_{\mathrm{head}}^{\F} \rceil$ states whose head components satisfy $\|g_i - g_j\|_2 \le 2\varepsilon$, hence whose ellipsoid components satisfy
+\[
+  \|y_i - y_j\|_2 \;\ge\; \|\ket{\psi_i} - \ket{\psi_j}\|_2 - \|g_i - g_j\|_2 \;\ge\; \sqrt{2\varepsilon} - 2\varepsilon \;=\; \sqrt{2\varepsilon}\bigl(1 - \sqrt{2\varepsilon}\bigr) \;=:\; \Delta_\varepsilon \;>\; 0
+\]
+for all distinct $i \neq j$ in the bucket (Lean Theorem~24).
+
+If $N \ge 2$, apply Theorem~\ref{thm:sf-km}(a) \eqref{eq:sf-ellipsoid} to the $N$ separated points $\{y_i\}$ in $B_\tau \mathcal{E}_T^{\F}$:
+\begin{equation}\label{eq:core-step}
+  \frac{\Delta_\varepsilon^2}{2 d_{\F}}\,M_N^2 \;\le\; B_\tau^2\,w\bigl(\mathcal{E}_T^{\F}\bigr)^2 \;<\; B_\tau^2 \;=\; \frac{k}{1 - \tau}.
+\end{equation}
+Now let $n \to \infty$ with fixed $k \ge 1$ and fixed $\tau \in (0, 1)$ ($\tau = 0$ at $k = 1$). Since $\varepsilon_n := 1 - \copt^{\F}(n, k) = \Theta_k(1/\ln n)$ \cite{Eriksson2026KSubcrit,Eriksson2026KPoly}, we have $\ln N_{\mathrm{head}}^{\F} = O_{k,\tau}(\ln\ln n) = o(\ln n)$, so $\ln N = (\ln n)(1 - o(1)) \to \infty$ and $\Delta_{\varepsilon_n}^2 = 2\varepsilon_n(1 - \sqrt{2\varepsilon_n})^2 = 2\varepsilon_n(1 - o(1))$. By Theorem~\ref{thm:sf-km}(b) \eqref{eq:mn-closed}, $M_N^2 \ge (2\ln N)(1 - o(1)) = (2\ln n)(1 - o(1))$. Substituting both into \eqref{eq:core-step} and clearing denominators (Lean Theorem~6, \texttt{C05}) gives
+\[
+  \frac{2\varepsilon_n\cdot 2\ln n}{2 d_{\F}}\bigl(1 - o(1)\bigr) \;\le\; \frac{k}{1 - \tau}
+  \quad\Longrightarrow\quad
+  \limsup_{n\to\infty}\,(\ln n)\bigl(1 - \copt^{\F}(n, k)\bigr) \;\le\; \frac{d_{\F}\,k}{2(1 - \tau)}.
+\]
+Letting $\tau \downarrow 0^+$ establishes \eqref{eq:const1-upper}: $\le k$ for $\F = \C$ ($d_{\C} = 2$) and $\le \frac{k}{2}$ for $\F = \R$ ($d_{\R} = 1$)!
+
+Combining with the lower bounds $L^{\C}(k) = \max(C_{\mathrm{CSW}}^{\C}(k), C_{\mathrm{KSW,alt2}}^{\C}(k))$ and $L^{\R}(k) = \frac{1}{2} L^{\C}(k)$ (re-certified from scratch in exact $\Q$ in \texttt{C09} and \texttt{C15}) yields \eqref{eq:gen4-corridor}, exact factor-$2$ corridor-ratio invariance (Lean Theorem~13), every milestone in Table~\ref{tab:four-gen} (\texttt{C06}, \texttt{C09}, Lean Theorems~9--16, 29--30), and the large-$k$ ratio collapse to $(1 + o_k(1))\,k$ (\texttt{C15}, Lean Theorem~15).
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:schur-gautschi}}{3}: Schur-Concave Gautschi Gaussian-Width Envelopes}
+
+\begin{proof}[Proof of Theorem~\ref{thm:schur-gautschi}]
+\textbf{(a) Schur-concavity via exact $2$-coordinate Robin-Hood transfer.} Write $X_b := |g_b|^2 \ge 0$ for $b = 1, \dots, m$, so $X_1, \dots, X_m$ are i.i.d.\ continuous nonnegative random variables with $\E[X_b] = 1$ (specifically $X_b \sim \chi_1^2$ when $\F = \R$, and $2 X_b \sim \chi_2^2$ when $\F = \C$). By the Hardy--Littlewood--Pólya characterization of majorization on $\Delta_m$, $t' \prec t$ if and only if $t'$ is obtained from $t$ by a finite sequence of permutations and $2$-coordinate Robin-Hood transfers. Since $w(\mathcal{E}_t^{\F})$ is manifestly permutation-invariant, it suffices to verify monotonicity under a single non-trivial transfer on coordinates $(1, 2)$: given $t_1 > t_2 \ge 0$ and $0 < \delta \le \frac{1}{2}(t_1 - t_2)$, set $t'_1 := t_1 - \delta$, $t'_2 := t_2 + \delta$, and $t'_b := t_b$ ($b \ge 3$).
+
+Set $R := \sum_{b=3}^m t_b X_b \ge 0$, and define for each realization $(R, X_1, X_2) \in \R_{\ge 0}^3$:
+\[
+  A := R + t_1 X_1 + t_2 X_2, \quad B := R + t_2 X_1 + t_1 X_2, \quad
+  A' := R + t'_1 X_1 + t'_2 X_2, \quad B' := R + t'_2 X_1 + t'_1 X_2.
+\]
+Because $t'_1 + t'_2 = t_1 + t_2$ (Lean Theorem~17), we have $A' + B' = 2R + (t_1 + t_2)(X_1 + X_2) = A + B$, so the $R$-linear cross terms cancel identically in $A'B' - AB$, leaving the exact algebraic factorization (\texttt{C07}, Lean Theorem~18)
+\begin{equation}\label{eq:robin-hood-id}
+\begin{aligned}
+  A'B' - AB &\;=\; (t'_1 X_1 + t'_2 X_2)(t'_2 X_1 + t'_1 X_2) - (t_1 X_1 + t_2 X_2)(t_2 X_1 + t_1 X_2) \\
+  &\;=\; \delta(t_1 - t_2 - \delta)(X_1 - X_2)^2 \;\ge\; 0,
+\end{aligned}
+\end{equation}
+strictly positive whenever $X_1 \neq X_2$ (which holds almost surely). Squaring the nonnegative sums $\sqrt{A'} + \sqrt{B'}$ and $\sqrt{A} + \sqrt{B}$ yields
+\[
+  \bigl(\sqrt{A'} + \sqrt{B'}\bigr)^2 - \bigl(\sqrt{A} + \sqrt{B}\bigr)^2
+  \;=\; 2\bigl(\sqrt{A'B'} - \sqrt{AB}\bigr) \;\ge\; 0 \quad\text{a.s., strictly } > 0\text{ a.s.!}
+\]
+By exchangeability of $(X_1, X_2)$, $2 w(\mathcal{E}_{t'}^{\F}) = \E[\sqrt{A'} + \sqrt{B'}] > \E[\sqrt{A} + \sqrt{B}] = 2 w(\mathcal{E}_t^{\F})$, establishing strict Schur-concavity on $\Delta_m$!
+
+Every $t \in \Delta_m$ satisfies $(\frac{1}{m}, \dots, \frac{1}{m}) \prec t \prec (1, 0, \dots, 0)$, giving \eqref{eq:schur-sandwich}. At a vertex $e_1$, $w(\mathcal{E}_{e_1}^{\R}) = \E[|g_1|] = \sqrt{2/\pi}$ and $w(\mathcal{E}_{e_1}^{\C}) = \E[|\tilde{g}_1|] = \frac{1}{\sqrt{2}}\E[\chi_2] = \frac{\sqrt{\pi}}{2}$ (\texttt{C01}). At the uniform center $t = (\frac{1}{m}, \dots, \frac{1}{m})$, writing $M := d_{\F} m$, we have $\sum_{b=1}^m \frac{1}{m}|g_b|^2 = \frac{1}{M}\sum_{j=1}^M Z_j^2$ where $Z_j \stackrel{\mathrm{i.i.d.}}{\sim} \mathcal{N}(0, 1)$, so $w(\mathcal{E}_{\frac{1}{m}I_m}^{\F}) = \frac{1}{\sqrt{M}}\E[\chi_M] = \frac{\sqrt{2}\,\Gamma((M+1)/2)}{\sqrt{M}\,\Gamma(M/2)} = c_{m,\F}$ (and identically $c_{m,\C} = c_{2m,\R}$ since $M = 2m$, Lean Theorem~22, \texttt{C08}).
+
+\textbf{(b) Elementary $2$-identity Gautschi sandwich.} Let $a_M := c_{M,\R}^2 = \frac{2}{M}\frac{\Gamma((M+1)/2)^2}{\Gamma(M/2)^2}$ for every integer $M \ge 1$. Using $\Gamma(x + 1) = x\,\Gamma(x)$ gives the exact step-$2$ recurrence
+\[
+  \frac{a_{M+2}}{a_M} \;=\; \frac{M}{M + 2}\left(\frac{M + 1}{M}\right)^2 \;=\; \frac{(M + 1)^2}{M(M + 2)} \;>\; 1.
+\]
+By strict Cauchy--Schwarz on $\Gamma(x) = \int_0^\infty s^{x-1} e^{-s}\,ds$,
+\begin{align*}
+  \Gamma\!\left(\frac{M+1}{2}\right)^{\!2} &< \Gamma\!\left(\frac{M}{2}\right)\Gamma\!\left(\frac{M+2}{2}\right) = \frac{M}{2}\Gamma\!\left(\frac{M}{2}\right)^{\!2}, \\
+  \Gamma\!\left(\frac{M+2}{2}\right)^{\!2} &< \Gamma\!\left(\frac{M+1}{2}\right)\Gamma\!\left(\frac{M+3}{2}\right) = \frac{M+1}{2}\Gamma\!\left(\frac{M+1}{2}\right)^{\!2},
+\end{align*}
+yielding $\frac{M}{M+1} < a_M < 1$ and hence $\lim_{M\to\infty} a_M = 1$.
+
+To prove $\frac{2M-1}{2M} < a_M < \frac{2M}{2M+1}$ for \emph{every} $M \ge 1$, set $u_M := \frac{2M}{2M+1}$ and $\ell_M := \frac{2M-1}{2M}$. Comparing step-$2$ ratios reduces to two $1$-line polynomial identities:
+\begin{align*}
+  (M + 1)^2(2M + 5) - (M + 2)^2(2M + 1) &\;=\; +1 \;>\; 0
+  \;\implies\; \frac{a_{M+2}}{u_{M+2}} \;>\; \frac{a_M}{u_M}, \\
+  (M + 1)^2(2M - 1) - M^2(2M + 3) &\;=\; -1 \;<\; 0
+  \;\implies\; \frac{a_{M+2}}{\ell_{M+2}} \;<\; \frac{a_M}{\ell_M}.
+\end{align*}
+Since $\lim_{j\to\infty}\frac{a_{M+2j}}{u_{M+2j}} = \lim_{j\to\infty}\frac{a_{M+2j}}{\ell_{M+2j}} = 1$, strict monotonicity forces $\frac{a_M}{u_M} < 1 < \frac{a_M}{\ell_M}$ for every $M \ge 1$, proving \eqref{eq:gautschi-sandwich} (\texttt{C08}, Lean Theorem~21). Finally, the exact cancellation identity $a_M a_{M+1} = \frac{4}{M(M+1)}\frac{\Gamma((M+2)/2)^2}{\Gamma(M/2)^2} = \frac{M}{M+1}$ combined with $a_M^2 < \frac{4M^2}{(2M+1)^2} < \frac{M}{M+1}$ (since $4M(M+1) = (2M+1)^2 - 1$) yields $a_M < \frac{M}{(M+1)a_M} = a_{M+1}$, establishing strict step-$1$ monotonicity!
+\end{proof}
+
+\section{Proof of Theorem~\texorpdfstring{\ref{thm:entropy-finite}}{4}: Ellipsoid Metric Entropy Pinning and Finite-\texorpdfstring{$n$}{n} Law}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=0.98\textwidth]{../figures/fig3_trace1_ellipsoid_entropy_and_dual_corridor.png}
+  \caption{Trace-$1$ Hilbert ellipsoid metric entropy and Gen-4 dual corridors (Theorems~\ref{thm:constant1-law} and~\ref{thm:entropy-finite}). \textbf{(a)} Real ellipsoid $\ell_2$-metric-entropy landscape vs.\ spherical-code correlation $u = \cos\theta$: CSW lower bound (peak $0.2068$), Kabatiansky--Levenshtein equal-axis benchmark (peak $0.325$, Open Problem~\ref{op:schur-entropy}), and our unconditional all-ellipsoid ceiling $E_{\mathrm{ell}}^{\R} \le 1.0$ ($5.29\times$ below the prior Minkowski ceiling $5.288$). \textbf{(b)} Complete Gen-4 two-sided complex $[L^{\C}(k), k]$ and real $[L^{\R}(k), k/2]$ corridors, pinning classical $k = 1$ in $[0.207, 1.0]$ ($\C$) and $[0.103, 0.5]$ ($\R$).}
+  \label{fig:entropy-corridor}
+\end{figure}
+
+\begin{proof}[Proof of Theorem~\ref{thm:entropy-finite}]
+\textbf{(a) Universal trace-$1$ ellipsoid metric entropy pinning.}
+\emph{Upper bound:} For \emph{every} $\Delta > 0$, \emph{every} $m \ge 1$, and \emph{every} $T \in \Delta_m$ simultaneously, any $\Delta$-separated subset of $\mathcal{E}_T^{\F}$ of cardinality $N = M(\mathcal{E}_T^{\F}, \Delta) \ge 2$ satisfies \eqref{eq:sf-ellipsoid} with $B = 1$:
+\[
+  \frac{\Delta^2}{2 d_{\F}}\,M_N^2 \;\le\; c_{m,\F}^2 \;<\; 1,
+\]
+with \emph{zero dependence on $m$ or $T$}. For any sequence $\Delta_j \downarrow 0$ and $(m_j, T_j)$ attaining $N_j := M(\mathcal{E}_{T_j}^{\F}, \Delta_j)$, either $N_j$ stays bounded (so $\Delta_j^2 \ln N_j \to 0 \le d_{\F}$) or $N_j \to \infty$, in which case Theorem~\ref{thm:sf-km}(b) gives $M_{N_j}^2 = (2\ln N_j)(1 - o(1))$ uniformly in $(m_j, T_j)$ and thus $\limsup \Delta_j^2\ln N_j \le d_{\F}$. Consequently, $E_{\mathrm{ell}}^{\R} \le 1$ and $E_{\mathrm{ell}}^{\C} \le 2$.
+
+\emph{Lower bound:} Fix any correlation parameter $u = \cos\theta \in (0, 1)$. For each sufficiently small $\Delta > 0$, choose $m = m(\Delta) := \lfloor 2(1 - u)/\Delta^2 \rfloor \ge 2$ and set $T_m := \frac{1}{m} I_m \in \Delta_m$, so $\mathcal{E}_{T_m}^{\F} = B_2^{\F^m}(1/\sqrt{m})$ is the Euclidean ball of radius $1/\sqrt{m}$ in $\F^m \cong \R^{d_{\F} m}$. By the Chabauty--Shannon--Wyner greedy spherical-cap lower bound on $S^{d_{\F} m - 1}$ (normalized cap area of angular radius $\theta$ is $\le \frac{1}{2}(\sin\theta)^{d_{\F} m - 1}$), there exists a spherical code $\{x_i\}_{i=1}^N \subset S^{d_{\F} m - 1}$ with pairwise real inner products $\langle x_i, x_j\rangle_{\R} \le u$ (hence $\|x_i - x_j\|_2 \ge \sqrt{2(1 - u)}$) of cardinality $N \ge (1 - u^2)^{-(d_{\F} m - 1)/2}$. Scaling $y_i := x_i / \sqrt{m} \in \mathcal{E}_{T_m}^{\F}$ gives pairwise Euclidean separation $\|y_i - y_j\|_2 \ge \sqrt{2(1 - u)/m} \ge \Delta$ (Lean Theorem~19, \texttt{C10}), so
+\[
+  \Delta^2\ln M\bigl(\mathcal{E}_{T_{m(\Delta)}}^{\F}, \Delta\bigr)
+  \;\ge\; \Delta^2\cdot\frac{d_{\F}\,m(\Delta) - 1}{2}\ln\frac{1}{1 - u^2}
+  \;\xrightarrow{\Delta \downarrow 0}\; d_{\F}(1 - u)\ln\frac{1}{1 - u^2}.
+\]
+Maximizing over $u \in (0, 1)$ yields $E_{\mathrm{ell}}^{\F} \ge E_{\mathrm{sphere,CSW}}^{\F} = 2 L^{\F}(1)$, establishing \eqref{eq:ell-entropy-pin} (certified at $u = \frac{3803}{5000}$ in \texttt{C10}, Lean Theorem~20)!
+
+For \eqref{eq:bridge}, observe that in the proof of Theorem~\ref{thm:constant1-law} at $k = 1$ ($\tau = 0$, $B_0 = 1$, $D_0 = 1$), every non-antidistinguishable ensemble satisfies $N \le M(\mathcal{E}_T^{\F}, \Delta_\varepsilon)$, hence $(\ln n)\varepsilon = (\frac{1}{2}\Delta_\varepsilon^2 \ln N)(1 + o(1)) \le \frac{1}{2} E_{\mathrm{ell}}^{\F}(1 + o(1))$, while spherical-code lifting \cite{Eriksson2026Asymp,Eriksson2026KPoly} achieves $\frac{1}{2} E_{\mathrm{sphere,CSW}}^{\F} = L^{\F}(1)$.
+
+\textbf{(b) Explicit finite-$n$ Sudakov--Fernique bound and second-order rate.}
+Inequality \eqref{eq:finite-n-sf} is immediate from \eqref{eq:core-step} and Theorem~\ref{thm:schur-gautschi}(a) ($w(\mathcal{E}_T^{\F}) \le c_{m,\F} < 1$, \texttt{C12}). To extract the sharp second-order rates \eqref{eq:second-order-sf}, cover the head ball $\overline{B_{W_{\mathrm{full}}}(0, 1 + B_\tau)}$ with Euclidean balls of refined radius $\eta := \varepsilon^{3/2}$ instead of $\varepsilon$. Then $\|g_i - g_j\|_2 \le 2\varepsilon^{3/2}$ gives the sharpened separation $\Delta_{\varepsilon,\eta} := \sqrt{2\varepsilon} - 2\varepsilon^{3/2} = \sqrt{2\varepsilon}(1 - \sqrt{2}\varepsilon)$ while keeping $\ln N_{\mathrm{head}}^{\F} \le d_{\F} D_\tau \ln(1 + 2(1 + B_\tau)/\varepsilon^{3/2}) = O_{k,\tau}(\ln\ln n)$. Thus $(1 - \sqrt{2}\varepsilon)^2 = 1 - O(1/\ln n)$ is strictly subordinate to the $O(\frac{\ln\ln n}{\ln n})$ Komatsu--Mills error in \eqref{eq:mn-closed}:
+\begin{itemize}[leftmargin=1.8em]
+  \item At $k = 1$ ($\tau = 0$, $D_0 = 1$, $B_0 = 1$): $\ln N = (\ln n)(1 - O(\frac{\ln\ln n}{\ln n}))$ and $M_N^2 \ge 2(\ln N)(1 - O(\frac{\ln\ln N}{\ln N}))$ directly yield the first bound in \eqref{eq:second-order-sf}.
+  \item At $k \ge 2$ ($\tau = \sqrt{k\ln\ln n / \ln n}$): $D_\tau \ln(1 + 2(1+B_\tau)/\varepsilon^{3/2}) = O_k(\sqrt{\ln n\cdot\ln\ln n})$ balances $\frac{1}{1-\tau} = 1 + \tau + \frac{\tau^2}{1-\tau}$ (Lean Theorems~25--26), yielding the second bound in \eqref{eq:second-order-sf}.
+\end{itemize}
+\end{proof}
+
+\begin{remark}[Order of Limits in Definition~\eqref{eq:ell-entropy-def}]
+We emphasize that in \eqref{eq:ell-entropy-def}, the supremum over $(m, T)$ is taken \emph{inside} $\limsup_{\Delta\downarrow 0}$, i.e., $E_{\mathrm{ell}}^{\F} := \limsup_{\Delta\downarrow 0}\sup_{m\ge 1, T\in\Delta_m}\Delta^2\ln M(\mathcal{E}_T^{\F}, \Delta)$ (for fixed $m$, $\Delta^2\ln M(\mathcal{E}_T^{\F}, \Delta) = O_m(\Delta^2\ln(1/\Delta)) \to 0$). Both the upper bound \eqref{eq:ell-entropy-pin} and the structural bridge \eqref{eq:bridge} hold for this exact joint supremum!
+\end{remark}
+
+\section{Independent Verification Artifacts and Open Problems}
+
+Every theorem and numerical certificate in this manuscript is backed by three independent, reproducible open-source verification layers:
+\begin{enumerate}[leftmargin=1.8em]
+  \item \textbf{Constructive Lean~4.36.0 Formalization:} File {\footnotesize\texttt{lean/QuantumKSudakovExactConstant.lean}} provides $30$ standalone zero-import theorems compiled under {\footnotesize\texttt{lean -DwarningAsError=true}} with {\small\texttt{0 sorry}} and {\small\texttt{0 Classical.choice}} (audited via {\small\texttt{\#print axioms}}), covering the Komatsu--Mills numerator identity (Thm~1), Sudakov--Fernique arbitrary-list interpolation nonnegativity (Thms~2--4), unified real/complex constant clearing (Thms~5--6), $4$-generation gains and corridor ratios (Thms~9--16), Robin-Hood Schur-concavity algebraic factorization (Thms~17--18), trace-$1$ ellipsoid metric entropy pinning (Thms~19--20), and finite-$n$ balancing (Thms~25--30).
+  \item \textbf{AST-Pure Zero-Float Exact-$\Q$ Verifier (\texttt{verify\_k\_sudakov\_exact\_constant.py}):} $16$ rational certificates (\texttt{C01--C16}, SHA-256 anchored in \texttt{MANIFEST.json}) audited by an internal AST walker (\texttt{C16}) proving zero floating-point literals, zero \texttt{float()} calls, and zero float-backed libraries, including exact Machin $\pi$, Komatsu--Mills tails, explicit $M_N$ ratios up to $N = 10^{60}$, Gautschi sandwiches across $m = 1 \dots 40$, self-contained re-certification of $L^{\F}(k)$ and all Gen-4 corridor ratios, and exact Pythagorean rational evaluation of the Kabatiansky--Levenshtein benchmark (\texttt{C11}).
+  \item \textbf{Adversarial Numerical \& Monte Carlo Suite (\texttt{tests/test\_adversarial.py}):} Independent numerical quadrature of $M_N$, Monte Carlo verification of Schur-concavity and Sudakov--Fernique on skewed trace-$1$ ellipsoids over both $\R$ and $\C$, and softmax Hessian positivity tests.
+\end{enumerate}
+
+We conclude with three concrete open problems suggested directly by Theorems~\ref{thm:constant1-law}--\ref{thm:entropy-finite}:
+
+\begin{openproblem}[Schur-Concavity Conjecture for Trace-$1$ Ellipsoid Metric Entropy and Kabatiansky--Levenshtein]\label{op:schur-entropy}
+Theorem~\ref{thm:schur-gautschi} proves that the Gaussian width $t \mapsto w(\mathcal{E}_T^{\F})$ is Schur-concave on $\Delta_m$, attaining its exact maximum on the uniform sphere $T = \frac{1}{m}I_m$. Does the asymptotic metric entropy $\sup_{T\in\Delta_m}\Delta^2\ln M(\mathcal{E}_T^{\F}, \Delta)$ likewise attain its supremum on the equal-axis sphere $T = \frac{1}{m}I_m$? As certified in \texttt{C11} (Fig.~\ref{fig:entropy-corridor}(a)), on the equal-axis sphere the Kabatiansky--Levenshtein linear-programming bound \cite{KL1978} yields $\max_{\theta\in(0,\pi/2)} 2(1 - \cos\theta) R_{\mathrm{KL}}(\theta) \in (0.324, 0.326) < 0.33$; an affirmative answer would immediately collapse $E_{\mathrm{ell}}^{\R} \le 0.326$ and $C_{\mathrm{anti}}^{\C}(1) \le 0.326$ (within $1.58\times$ of $L^{\C}(1) = 0.2068$)!
+\end{openproblem}
+
+\begin{openproblem}[Eliminating the Sublinear Factor-$k$ Gap at Large $k$]\label{op:large-k}
+Theorem~\ref{thm:constant1-law} pins the large-$k$ corridor ratio to $U_{\mathrm{SF}}^{\F}(k)/L^{\F}(k) = (1 + o_k(1))\,k$, because $U_{\mathrm{SF}}^{\C}(k) = k$ grows linearly in $k$ while the random sphere-lifting lower bound $L^{\C}(k) \to 1$ saturates at $1$. Does the true asymptotic constant $C_{\mathrm{anti}}^{\C}(k)$ remain $O(1)$ as $k \to \infty$, or does there exist a non-spherical correlated construction achieving $\lim_{k\to\infty} C_{\mathrm{anti}}^{\C}(k) = \infty$?
+\end{openproblem}
+
+\begin{openproblem}[Direct Complex Phase-Invariant Gaussian Comparison]\label{op:complex-phase}
+In Theorem~\ref{thm:sf-km}(a), complex vectors $y_i \in \C^m$ are compared via the realified Gaussian process $X_i = \sqrt{2}\operatorname{Re}\langle y_i, \tilde{g}\rangle_{\C^m}$, using only Euclidean separation $\|y_i - y_j\|_2 \ge \sqrt{2\varepsilon}$ rather than the stronger phase-invariant projective separation $\min_{\theta\in[0,2\pi)}\|y_i - e^{\mathrm{i}\theta} y_j\|_2 \ge \sqrt{2\varepsilon}$. Can a circularly symmetric complex process $X_i = |\langle y_i, \tilde{g}\rangle_{\C^m}|$ or an explicit $S^1$-orbit comparison sharpen the complex constant below $1$ (breaking the factor-$2$ symmetry between $\C$ and $\R$)?
+\end{openproblem}
+
+\begin{thebibliography}{12}
+
+\bibitem{PBR2012}
+M.~F.~Pusey, J.~Barrett, and T.~Rudolph,
+\emph{On the reality of the quantum state},
+Nature Physics \textbf{8} (2012), 475--478.
+
+\bibitem{CFS2002}
+C.~M.~Caves, C.~A.~Fuchs, and R.~Schack,
+\emph{Conditions for compatibility of quantum-state assignments},
+Phys.\ Rev.\ A \textbf{66} (2002), 062111.
+
+\bibitem{JRS2025}
+N.~Johnston, V.~Russo, and J.~Sikora,
+\emph{Tight bounds for antidistinguishability and circulant symmetry breaking},
+Quantum \textbf{9} (2025), 1622.
+
+\bibitem{Sudakov1971}
+V.~N.~Sudakov,
+\emph{Gaussian random processes and measures of solid angles in Hilbert space},
+Soviet Math.\ Dokl.\ \textbf{12} (1971), 412--415.
+
+\bibitem{Fernique1975}
+X.~Fernique,
+\emph{R\'egularit\'e des trajectoires des fonctions al\'eatoires gaussiennes},
+Lecture Notes in Math.\ \textbf{480}, Springer (1975), 1--96.
+
+\bibitem{Eriksson2026Asymp}
+L.~Eriksson,
+\emph{Exact two-sided $\Theta(1/\ln n)$ asymptotic law and unconditional convergence $\lim_{n\to\infty} c_{\mathrm{opt}}(n) = 1$ for quantum state antidistinguishability},
+AIRR \texttt{ARR-2026-417E7GZQZC82YSPM} (2026).
+
+\bibitem{Eriksson2026KSubcrit}
+L.~Eriksson,
+\emph{Unconditional subcritical convergence $\lim_{n\to\infty} c_{\mathrm{opt}}(n, k) = 1$, exact two-sided $\Theta_k(1/\ln n)$ asymptotic law, and fixed-dimension separation for quantum $k$-antidistinguishability},
+AIRR \texttt{ARR-2026-6CE92TMN2691MV84} (2026).
+
+\bibitem{Eriksson2026KPoly}
+L.~Eriksson,
+\emph{Polynomial subcritical confinement, sharp linear $k$-secant pivot geometry, probabilistic $k$-sum sphere lifting, and exact two-sided real-vs.-complex asymptotics for quantum $k$-antidistinguishability},
+AIRR \texttt{ARR-2026-6VVM0R0WY28ZTAYF} (2026).
+
+\bibitem{Eriksson2026KLinear}
+L.~Eriksson,
+\emph{Linear subcritical law $\limsup (\ln n)(1 - c_{\mathrm{opt}}^{\mathbb{C}}(n, k)) \le \kappa_* k$, exact Cauchy--Binet--Sion spectral tail confinement, tight non-pivot Kolmogorov widths, two-sided real-vs.-complex factor-$2$ duality, and universal Ky Fan tail decay for quantum $k$-antidistinguishability},
+AIRR \texttt{ARR-2026-23Y3YEVF708E2BQA} (2026).
+
+\bibitem{Mills1926}
+J.~P.~Mills,
+\emph{Table of the ratio: area to bounding ordinate, for any portion of normal curve},
+Biometrika \textbf{18} (1926), 395--400.
+
+\bibitem{Komatsu1955}
+Y.~Komatsu,
+\emph{Elementary inequalities for Mills' ratio},
+Rep.\ Stat.\ Appl.\ Res.\ JUSE \textbf{4} (1955), 69--70.
+
+\bibitem{KL1978}
+G.~A.~Kabatiansky and V.~I.~Levenshtein,
+\emph{On bounds for packings on a sphere and in space},
+Probl.\ Inf.\ Transm.\ \textbf{14} (1978), 1--17.
+
+\end{thebibliography}
+
+\end{document}
